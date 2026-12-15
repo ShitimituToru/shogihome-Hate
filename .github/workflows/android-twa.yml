@@ -36,13 +36,18 @@ jobs:
       - name: Use JDK 17
         run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
 
-      # gradle-wrapper.jar は Bubblewrap の雛形から持ってきたもの。公式の値と照合してから使う。
-      - name: Verify Gradle wrapper
+      # Gradle は公式の配布物をチェックサムで確かめてから使う。
+      # (Bubblewrap の雛形に入っていた gradle-wrapper.jar は公式のものと一致しなかったので置いていない)
+      - name: Set up Gradle
         run: |
           set -euo pipefail
           VERSION=$(sed -n 's/.*gradle-\([0-9.]*\)-bin.zip/\1/p' gradle/wrapper/gradle-wrapper.properties)
-          EXPECTED=$(curl -fsSL "https://services.gradle.org/distributions/gradle-$VERSION-wrapper.jar.sha256")
-          echo "$EXPECTED  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+          ZIP="$RUNNER_TEMP/gradle-$VERSION-bin.zip"
+          curl -fsSL -o "$ZIP" "https://services.gradle.org/distributions/gradle-$VERSION-bin.zip"
+          EXPECTED=$(curl -fsSL "https://services.gradle.org/distributions/gradle-$VERSION-bin.zip.sha256")
+          echo "$EXPECTED  $ZIP" | sha256sum -c -
+          unzip -q "$ZIP" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-$VERSION/bin" >> "$GITHUB_PATH"
 
       - name: Prepare signing key
         env:
@@ -61,7 +66,7 @@ jobs:
       - name: Build APK
         env:
           TWA_KEYSTORE_PASSWORD: ${{ secrets.TWA_KEYSTORE_PASSWORD }}
-        run: ./gradlew --no-daemon assembleRelease
+        run: gradle --no-daemon assembleRelease
 
       - name: Print signing certificate fingerprint
         run: |

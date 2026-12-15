@@ -5,7 +5,7 @@ GitHub Pages で公開した Web 版 (`docs/webapp/`) を Chrome の Trusted Web
 
 - 開く URL: https://shitimitutoru.github.io/shogihome-Hate/webapp/
 - パッケージ名: `io.github.shitimitutoru.shogihome`
-- ビルド: `.github/workflows/android-twa.yml` (GitHub Actions)。成果物 `shogihome-twa-apk` が APK。
+- ビルド: `.github/workflows/android-twa.yml` (GitHub Actions)。成果物 `shogihome-twa-apk` が APK。Gradle は `gradle/wrapper/gradle-wrapper.properties` の版を公式から取ってくる (wrapper の jar は置いていない)。
 - 雛形: `@bubblewrap/core` 1.28.1 の TwaGenerator で生成。設定は `twa-manifest.json`。
 
 エンジン (Sunfish4-Lite) はマルチスレッドの wasm で cross-origin isolation が要るため、
