@@ -17,6 +17,8 @@ on:
     paths: ["android/**", ".github/workflows/android-twa.yml"]
   pull_request:
     branches: [main]
+    # 下書きの PR を「レビュー可」にしたときにもビルドする。
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: ["android/**", ".github/workflows/android-twa.yml"]
   workflow_dispatch:
 
