@@ -58,7 +58,7 @@ android {
         minSdkVersion 24
         targetSdkVersion 36
         // 版は GitHub Actions が実行番号から決めて渡す (.github/workflows/android-twa.yml)。
-        versionCode (System.getenv("TWA_VERSION_CODE") ?: "1").toInteger()
+        versionCode Integer.parseInt(System.getenv("TWA_VERSION_CODE") ?: "1")
         versionName System.getenv("TWA_VERSION_NAME") ?: "0.1.0"
 
         // The name for the application
