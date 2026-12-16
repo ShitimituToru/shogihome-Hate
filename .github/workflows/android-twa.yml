@@ -1,0 +1,113 @@
+name: Android TWA
+
+# android/ の TWA (Trusted Web Activity) プロジェクトから APK を作る。
+# 中身は GitHub Pages の Web 版 (docs/webapp/) を Chrome で開くだけのアプリ。
+#
+# main に入ったとき (と main で手動実行したとき) は、番号つきの GitHub リリース
+# (タグ android-v0.1.N) を作って APK を載せる。スマホの Obtainium がこれを見張る。
+# PR では APK を成果物に残すだけ。
+#
+# 署名鍵は Secrets から渡す。
+#   TWA_KEYSTORE_BASE64   キーストア (.keystore) を base64 にしたもの
+#   TWA_KEYSTORE_PASSWORD キーストアと鍵のパスワード
+# Secrets が無い場合はデバッグ鍵で署名する (試し用。毎回鍵が変わるので上書きインストールできない)。
+# リリースはデバッグ鍵では作らない。
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android-twa.yml"]
+  pull_request:
+    branches: [main]
+    # 下書きの PR を「レビュー可」にしたときにもビルドする。
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ["android/**", ".github/workflows/android-twa.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # リリースを作るため
+    env:
+      TWA_VERSION_NAME: 0.1.${{ github.run_number }}
+      TWA_VERSION_CODE: ${{ github.run_number }}
+      RELEASE: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use JDK 17
+        run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+
+      # Gradle は公式の配布物をチェックサムで確かめてから使う。
+      # (Bubblewrap の雛形に入っていた gradle-wrapper.jar は公式のものと一致しなかったので置いていない)
+      - name: Set up Gradle
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/.*gradle-\([0-9.]*\)-bin.zip/\1/p' gradle/wrapper/gradle-wrapper.properties)
+          ZIP="$RUNNER_TEMP/gradle-$VERSION-bin.zip"
+          curl -fsSL -o "$ZIP" "https://services.gradle.org/distributions/gradle-$VERSION-bin.zip"
+          EXPECTED=$(curl -fsSL "https://services.gradle.org/distributions/gradle-$VERSION-bin.zip.sha256")
+          echo "$EXPECTED  $ZIP" | sha256sum -c -
+          unzip -q "$ZIP" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-$VERSION/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare signing key
+        env:
+          TWA_KEYSTORE_BASE64: ${{ secrets.TWA_KEYSTORE_BASE64 }}
+          TWA_KEYSTORE_PASSWORD: ${{ secrets.TWA_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "$TWA_KEYSTORE_BASE64" ] && [ -n "$TWA_KEYSTORE_PASSWORD" ]; then
+            echo "$TWA_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/android.keystore"
+            echo "TWA_KEYSTORE_PATH=$RUNNER_TEMP/android.keystore" >> "$GITHUB_ENV"
+            echo "Signing with the release key from Secrets."
+          elif [ "$RELEASE" = "true" ]; then
+            echo "::error::TWA_KEYSTORE_BASE64 / TWA_KEYSTORE_PASSWORD are not set. Refusing to release an APK signed with a debug key."
+            exit 1
+          else
+            echo "::warning::TWA_KEYSTORE_BASE64 / TWA_KEYSTORE_PASSWORD are not set. Signing with a temporary debug key."
+          fi
+
+      - name: Build APK
+        env:
+          TWA_KEYSTORE_PASSWORD: ${{ secrets.TWA_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          gradle --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/shogihome-$TWA_VERSION_NAME.apk"
+
+      - name: Print signing certificate fingerprint
+        run: |
+          set -euo pipefail
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$RUNNER_TEMP/shogihome-$TWA_VERSION_NAME.apk" | grep -i sha-256
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shogihome-twa-apk
+          path: ${{ runner.temp }}/shogihome-${{ env.TWA_VERSION_NAME }}.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      # タグは android-v で始める。v で始まるタグは本家の release.yml (デスクトップ版の配布) が使う。
+      - name: Create release (main only)
+        if: env.RELEASE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "android-v$TWA_VERSION_NAME" "$RUNNER_TEMP/shogihome-$TWA_VERSION_NAME.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Android $TWA_VERSION_NAME" \
+            --notes "TWA の APK (自分用)。$(git log -1 --pretty=%s)"
