@@ -1,0 +1,94 @@
+name: Build YaneuraOu Suisho5 (wasm)
+
+# Web 版に組み込む「やねうら王 + 水匠5」の WebAssembly 版を、公開されているソースからビルドして
+# public/engines/yaneuraou-suisho5/ に置く。
+#
+# 上流の ShogiHome は同じビルドを assets.shogihome.com から配信しているが、そこは CORS で
+# 利用先が制限されているため (sunfish-shogi/shogihome-web-distribution の README)、
+# このフォークでは自分でビルドしたものを GitHub Pages から配る。
+#
+# ソースは上流のウェブ版が使っているものと同じコミットに固定する (engine.json の licenses[].source)。
+#   探索部: sunfish-shogi/YaneuraOu (GPL-3.0)
+#   評価関数: 水匠5 (2021-11-23)。ビルドスクリプトが mizar/YaneuraOu のリリースから取得して埋め込む
+#
+# このワークフローを変更してブランチに push すると走り、成果物をそのブランチに commit する。
+# main では走らせない (main へは PR 経由で入れる)。
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/build-yaneuraou-wasm.yml"]
+
+env:
+  YANEURAOU_REPO: sunfish-shogi/YaneuraOu
+  YANEURAOU_COMMIT: c1b80eaa09fe13d5f12b1599d1ae4d53c224de30
+  EMSDK_IMAGE: emscripten/emsdk:3.1.43
+  ENGINE_DIR: public/engines/yaneuraou-suisho5
+  # 上流の配布物のハッシュ (src/background/usi/wasm/engine-index.json の yaneuraou-suisho5)。
+  # 一致すれば上流と同じものがビルドできたことになる。一致しなくても失敗にはしない
+  # (ビルド環境の違いで変わり得るため)。
+  UPSTREAM_SHA256_JS: 45face4fa6ce761c7b41c8a782d1dd39bb7a6f8720d459c7fc704679df237834
+  UPSTREAM_SHA256_WORKER: 9c6d41b90902ec1eaa20c5feb63e73f2692f499e083026f5eb75d1cd6d854598
+  UPSTREAM_SHA256_WASM: 9f479493866c238fbb36037ec57cfeec4a854722377c6db3161c92886682da31
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write # 成果物をブランチに commit するため
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: app
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.YANEURAOU_REPO }}
+          ref: ${{ env.YANEURAOU_COMMIT }}
+          path: yaneuraou
+          persist-credentials: false
+
+      - name: Build
+        working-directory: yaneuraou
+        run: |
+          set -euo pipefail
+          docker pull "$EMSDK_IMAGE"
+          docker run --rm -v "$PWD:/src" "$EMSDK_IMAGE" node script/wasm_build.js halfkp
+          ls -la build/wasm/halfkp/lib/
+
+      - name: Copy artifacts
+        run: |
+          set -euo pipefail
+          for f in yaneuraou.halfkp.js yaneuraou.halfkp.worker.js yaneuraou.halfkp.wasm; do
+            cp "yaneuraou/build/wasm/halfkp/lib/$f" "app/$ENGINE_DIR/$f"
+          done
+          cd "app/$ENGINE_DIR"
+          sha256sum yaneuraou.halfkp.*
+          check() {
+            if [ "$(sha256sum "$1" | cut -d' ' -f1)" = "$2" ]; then
+              echo "$1: matches upstream"
+            else
+              echo "::warning::$1 differs from the upstream build"
+            fi
+          }
+          check yaneuraou.halfkp.js "$UPSTREAM_SHA256_JS"
+          check yaneuraou.halfkp.worker.js "$UPSTREAM_SHA256_WORKER"
+          check yaneuraou.halfkp.wasm "$UPSTREAM_SHA256_WASM"
+
+      - name: Commit
+        working-directory: app
+        run: |
+          set -euo pipefail
+          git add "$ENGINE_DIR"
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git commit -m "やねうら王 水匠5 の wasm をビルド (${YANEURAOU_COMMIT:0:8})"
+          git push

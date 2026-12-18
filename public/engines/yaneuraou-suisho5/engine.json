@@ -1,0 +1,375 @@
+{
+  "abi": "shogihome-wasm-engine/1",
+  "module": "yaneuraou.halfkp.js",
+  "moduleFormat": "umd",
+  "exportName": "YaneuraOu_HalfKP",
+  "name": "YaneuraOu Suisho5",
+  "description": "やねうら王の探索部と、水匠5 の評価関数 (NNUE HalfKP) を組み合わせたエンジンです。初回は約 65MB を読み込みます。Lv.6 以上はスマホが熱くなりやすく、電池も多く使います。",
+  "links": [
+    {
+      "label": "やねうら王 (ソースコード)",
+      "url": "https://github.com/yaneurao/YaneuraOu"
+    },
+    {
+      "label": "このビルドのソースコード",
+      "url": "https://github.com/sunfish-shogi/YaneuraOu/tree/c1b80eaa09fe13d5f12b1599d1ae4d53c224de30"
+    }
+  ],
+  "author": "Yaneurao, Tayayan",
+  "badge": "65MB",
+  "requiresCrossOriginIsolation": true,
+  "licenses": [
+    {
+      "subject": "YaneuraOu/水匠5",
+      "spdx": "GPL-3.0",
+      "file": "LICENSE.txt",
+      "source": "https://github.com/sunfish-shogi/YaneuraOu/tree/c1b80eaa09fe13d5f12b1599d1ae4d53c224de30"
+    }
+  ],
+  "options": [
+    {
+      "name": "Threads",
+      "type": "spin",
+      "default": 4,
+      "min": 1,
+      "max": 1024
+    },
+    {
+      "name": "NumaPolicy",
+      "type": "string",
+      "default": "auto"
+    },
+    {
+      "name": "USI_Ponder",
+      "type": "check",
+      "default": "false"
+    },
+    {
+      "name": "Stochastic_Ponder",
+      "type": "check",
+      "default": "false"
+    },
+    {
+      "name": "DepthLimit",
+      "type": "spin",
+      "default": 0,
+      "min": 0,
+      "max": 2147483647
+    },
+    {
+      "name": "NodesLimit",
+      "type": "spin",
+      "default": 0,
+      "min": 0,
+      "max": 9223372036854776000
+    },
+    {
+      "name": "DebugLogFile",
+      "type": "string",
+      "default": "<empty>"
+    },
+    {
+      "name": "USI_Hash",
+      "type": "spin",
+      "default": 1024,
+      "min": 1,
+      "max": 2048
+    },
+    {
+      "name": "MultiPV",
+      "type": "spin",
+      "default": 1,
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "DrawValueBlack",
+      "type": "spin",
+      "default": -2,
+      "min": -30000,
+      "max": 30000
+    },
+    {
+      "name": "DrawValueWhite",
+      "type": "spin",
+      "default": -2,
+      "min": -30000,
+      "max": 30000
+    },
+    {
+      "name": "ResignValue",
+      "type": "spin",
+      "default": 99999,
+      "min": 0,
+      "max": 99999
+    },
+    {
+      "name": "MaxMovesToDraw",
+      "type": "spin",
+      "default": 0,
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "PvInterval",
+      "type": "spin",
+      "default": 300,
+      "min": 0,
+      "max": 100000000
+    },
+    {
+      "name": "ConsiderationMode",
+      "type": "check",
+      "default": "false"
+    },
+    {
+      "name": "OutputFailLHPV",
+      "type": "check",
+      "default": "true"
+    },
+    {
+      "name": "GenerateAllLegalMoves",
+      "type": "check",
+      "default": "false"
+    },
+    {
+      "name": "EnteringKingRule",
+      "type": "combo",
+      "default": "CSARule27",
+      "vars": [
+        "NoEnteringKing",
+        "CSARule24",
+        "CSARule24H",
+        "CSARule27",
+        "CSARule27H",
+        "TryRule"
+      ]
+    },
+    {
+      "name": "NetworkDelay",
+      "type": "spin",
+      "default": 120,
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "NetworkDelay2",
+      "type": "spin",
+      "default": 1120,
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "MinimumThinkingTime",
+      "type": "spin",
+      "default": 2000,
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "SlowMover",
+      "type": "spin",
+      "default": 100,
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "RoundUpToFullSecond",
+      "type": "check",
+      "default": "true"
+    },
+    {
+      "name": "USI_OwnBook",
+      "type": "check",
+      "default": "true"
+    },
+    {
+      "name": "NarrowBook",
+      "type": "check",
+      "default": "false"
+    },
+    {
+      "name": "BookMoves",
+      "type": "spin",
+      "default": 16,
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "BookIgnoreRate",
+      "type": "spin",
+      "default": 0,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "BookFile",
+      "type": "combo",
+      "default": "no_book",
+      "vars": [
+        "no_book",
+        "standard_book.db",
+        "yaneura_book1.db",
+        "yaneura_book2.db",
+        "yaneura_book3.db",
+        "yaneura_book4.db",
+        "user_book1.db",
+        "user_book2.db",
+        "user_book3.db",
+        "book.bin"
+      ]
+    },
+    {
+      "name": "BookDir",
+      "type": "string",
+      "default": "."
+    },
+    {
+      "name": "BookEvalDiff",
+      "type": "spin",
+      "default": 30,
+      "min": 0,
+      "max": 99999
+    },
+    {
+      "name": "BookEvalBlackLimit",
+      "type": "spin",
+      "default": 0,
+      "min": -99999,
+      "max": 99999
+    },
+    {
+      "name": "BookEvalWhiteLimit",
+      "type": "spin",
+      "default": -140,
+      "min": -99999,
+      "max": 99999
+    },
+    {
+      "name": "BookDepthLimit",
+      "type": "spin",
+      "default": 16,
+      "min": 0,
+      "max": 99999
+    },
+    {
+      "name": "BookOnTheFly",
+      "type": "check",
+      "default": "false"
+    },
+    {
+      "name": "ConsiderBookMoveCount",
+      "type": "check",
+      "default": "false"
+    },
+    {
+      "name": "BookPvMoves",
+      "type": "spin",
+      "default": 8,
+      "min": 1,
+      "max": 246
+    },
+    {
+      "name": "IgnoreBookPly",
+      "type": "check",
+      "default": "false"
+    },
+    {
+      "name": "FlippedBook",
+      "type": "check",
+      "default": "true"
+    },
+    {
+      "name": "EvalDir",
+      "type": "string",
+      "default": "<internal>"
+    },
+    {
+      "name": "EvalFile",
+      "type": "string",
+      "default": "nn.bin"
+    },
+    {
+      "name": "FV_SCALE",
+      "type": "spin",
+      "default": 16,
+      "min": 1,
+      "max": 128
+    }
+  ],
+  "presets": [
+    {
+      "id": "yaneuraou-suisho5-wasm-v1",
+      "displayName": "水匠5",
+      "values": {
+        "Threads": 1,
+        "FV_SCALE": 24
+      },
+      "tags": [
+        "game",
+        "research"
+      ],
+      "mobileGame": {
+        "levels": [
+          {
+            "label": "Lv.1",
+            "values": {
+              "NodesLimit": 1000,
+              "USI_Hash": 32
+            }
+          },
+          {
+            "label": "Lv.2",
+            "values": {
+              "NodesLimit": 3000,
+              "USI_Hash": 32
+            }
+          },
+          {
+            "label": "Lv.3",
+            "values": {
+              "NodesLimit": 10000,
+              "USI_Hash": 32
+            }
+          },
+          {
+            "label": "Lv.4",
+            "values": {
+              "NodesLimit": 30000,
+              "USI_Hash": 32
+            }
+          },
+          {
+            "label": "Lv.5",
+            "values": {
+              "NodesLimit": 100000,
+              "USI_Hash": 32
+            }
+          },
+          {
+            "label": "Lv.6",
+            "values": {
+              "NodesLimit": 300000,
+              "USI_Hash": 64
+            }
+          },
+          {
+            "label": "Lv.7",
+            "values": {
+              "NodesLimit": 1000000,
+              "USI_Hash": 64
+            }
+          },
+          {
+            "label": "Lv.8",
+            "values": {
+              "NodesLimit": 0,
+              "Threads": 2,
+              "USI_Hash": 128
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
