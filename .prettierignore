@@ -8,6 +8,7 @@ dev-dist
 dist_electron
 coverage
 public/engines
+distribution/engines
 .github/*TEMPLATE*
 .gitignore
 LICENSE.md

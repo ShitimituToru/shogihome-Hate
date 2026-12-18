@@ -1,7 +1,7 @@
 name: Build YaneuraOu Suisho5 (wasm)
 
 # Web 版に組み込む「やねうら王 + 水匠5」の WebAssembly 版を、公開されているソースからビルドして
-# public/engines/yaneuraou-suisho5/ に置く。
+# distribution/engines/yaneuraou-suisho5/ に置く。
 #
 # 上流の ShogiHome は同じビルドを assets.shogihome.com から配信しているが、そこは CORS で
 # 利用先が制限されているため (sunfish-shogi/shogihome-web-distribution の README)、
@@ -26,7 +26,7 @@ env:
   YANEURAOU_REPO: sunfish-shogi/YaneuraOu
   YANEURAOU_COMMIT: c1b80eaa09fe13d5f12b1599d1ae4d53c224de30
   EMSDK_IMAGE: emscripten/emsdk:3.1.43
-  ENGINE_DIR: public/engines/yaneuraou-suisho5
+  ENGINE_DIR: distribution/engines/yaneuraou-suisho5
   # 上流の配布物のハッシュ (src/background/usi/wasm/engine-index.json の yaneuraou-suisho5)。
   # 一致すれば上流と同じものがビルドできたことになる。一致しなくても失敗にはしない
   # (ビルド環境の違いで変わり得るため)。

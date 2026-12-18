@@ -1,0 +1,15 @@
+{
+  "engines": {
+    "dirs": ["./engines"]
+  },
+  "features": {
+    "mobileResearch": true
+  },
+  "license": {
+    "distribution": {
+      "text": "shogihome-Hate (GPLv3)",
+      "url": "https://github.com/ShitimituToru/shogihome-Hate/blob/main/distribution/engines/yaneuraou-suisho5/LICENSE.txt",
+      "sourceURL": "https://github.com/ShitimituToru/shogihome-Hate"
+    }
+  }
+}

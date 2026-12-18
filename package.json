@@ -25,6 +25,7 @@
     "compile": "npm run install:esbuild && vite build",
     "serve": "npm run install:esbuild && vite -c vite.config-pwa.mts",
     "build": "npm run install:esbuild && vite build -c vite.config-pwa.mts --outDir docs/webapp",
+    "build:hate": "SHOGIHOME_BUILD_PROFILE=distribution/profile.json npm run build",
     "build:dev": "npm run install:esbuild && vite build -c vite.config-pwa.mts --outDir docs/webapp-dev",
     "preview": "npm run install:esbuild && vite preview",
     "test": "npm run install:esbuild && npm run install:electron && vitest run",
