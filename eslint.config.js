@@ -20,6 +20,7 @@ export default defineConfigWithVueTs([
       "coverage/**",
       // Emscripten が生成したグルーコード
       "public/engines/**",
+      "distribution/engines/**",
     ],
   },
   js.configs.recommended,

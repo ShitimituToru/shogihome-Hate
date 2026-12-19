@@ -30,6 +30,10 @@ jobs:
       - run: git diff --exit-code
       - run: npm run license
       - run: npm run coverage
+      # このフォークが組み込むエンジン (distribution/engines/) の適合性テスト
+      - run: npx vitest run src/tests/engines/
+        env:
+          SHOGIHOME_BUILD_PROFILE: distribution/profile.json
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./coverage/clover.xml
