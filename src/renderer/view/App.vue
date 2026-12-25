@@ -90,6 +90,7 @@
     <ParallelGameViewer v-if="store.appState === AppState.PARALLEL_GAME" />
     <!-- アプリ内通知 -->
     <NotificationOverlay />
+    <RemoteEngineStatus />
     <!-- PCブラウザの場合のみライセンスへの遷移が無いので、画面の隅にボタンを表示する。 -->
     <button v-if="!isNative() && !isMobileWebApp()" class="copyright" @click="openCopyright">
       &copy;
@@ -148,6 +149,7 @@ import NextMoveQuizDialog from "./dialog/NextMoveQuizDialog.vue";
 import MobileNextMoveQuizDialog from "./dialog/MobileNextMoveQuizDialog.vue";
 import ParallelGameViewer from "./dialog/ParallelGameViewer.vue";
 import NotificationOverlay from "./overlay/NotificationOverlay.vue";
+import RemoteEngineStatus from "./overlay/RemoteEngineStatus.vue";
 import { useBusyState } from "@/renderer/store/busy";
 import { useMessageStore } from "@/renderer/store/message";
 import { useErrorStore } from "@/renderer/store/error";

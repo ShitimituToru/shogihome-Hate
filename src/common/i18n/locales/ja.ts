@@ -823,6 +823,30 @@ export const ja: Texts = {
   failedToLoadEngine: "エンジンの読み込みに失敗しました。",
   engineRequiresOnline: "エンジンの読み込みにはインターネット接続が必要です。",
   engineRequiresReload: "エンジンを使用するにはページの再読み込みが必要です。",
+  remoteEngine: "遠隔エンジン",
+  remoteEngineDescription:
+    "自宅の PC などで動いているエンジンを、中継プログラムを通して使います。接続先と合言葉はこの端末にだけ保存されます。",
+  remoteEngineURL: "接続先",
+  remoteEnginePassphrase: "合言葉",
+  connectAndSave: "接続して保存",
+  usableRemoteEngines: "使えるエンジン",
+  reconnect: "再接続",
+  reconnectingToRemoteEngine: "遠隔エンジンに再接続しています…",
+  remoteEngineDisconnected: "遠隔エンジンとの接続が切れました。",
+  invalidRemoteEngineURL:
+    "接続先が正しくありません。https:// または wss:// で始まる URL を入力してください。",
+  remoteEnginePassphraseRequired: "合言葉を入力してください。",
+  failedToConnectToRemoteEngine:
+    "遠隔エンジンに接続できません。PC と中継プログラム、スマホの Tailscale などが動いているか、ブラウザーでローカルネットワークへのアクセスを許可しているかを確認してください。",
+  remoteEngineUnauthorized: "遠隔エンジンの合言葉が違います。",
+  remoteEngineTooManyFailures:
+    "合言葉の間違いが続いたため、接続を断られました。1 分ほど待ってからやり直してください。",
+  remoteEngineNotFound:
+    "指定した遠隔エンジンが PC 側の設定にありません。「遠隔エンジン」から接続し直してください。",
+  remoteEngineReplaced: "別の画面や端末から遠隔エンジンが使われたため、切断されました。",
+  remoteEngineExited: "PC 側でエンジンが終了しました。",
+  remoteEngineVersionMismatch:
+    "中継プログラムと通信できません。アプリと中継プログラムを新しいものに更新してください。",
   failedToStartNewGame: "対局の開始に失敗しました。",
   errorOccuredWhileEndingGame: "対局の終了中にエラーが発生しました。",
   failedToSendGoCommand: "goコマンドを送信できませんでした。",

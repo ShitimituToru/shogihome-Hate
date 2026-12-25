@@ -27,7 +27,7 @@
           <div class="option-name">{{ t.enginePath }}</div>
           <div class="option-unchangeable">
             <div>{{ engine.path }}</div>
-            <button v-if="!isWasmEngine" class="thin" @click="replaceEnginePath">
+            <button v-if="!isFixedEnginePath" class="thin" @click="replaceEnginePath">
               {{ t.replaceEnginePath }}
             </button>
             <button class="thin" @click="openEngineDir">
@@ -314,6 +314,7 @@ import { t, usiOptionNameMap } from "@/common/i18n";
 import { filter as filterString } from "@/common/helpers/string";
 import api, { isNative } from "@/renderer/ipc/api";
 import { isBuiltinEnginePath } from "@/renderer/wasm-engine/catalog";
+import { isRemoteEnginePath } from "@/renderer/remote-engine/settings";
 import {
   BookMoveSelectionRule,
   compressUSIEngineOptionsClipboardData,
@@ -375,7 +376,12 @@ const busyState = useBusyState();
 const appSettings = useAppSettings();
 const detailed = ref(appSettings.showEngineOptionDetails);
 const filter = ref("");
-const isWasmEngine = computed(() => !isNative() && isBuiltinEnginePath(props.latest.path));
+// 組み込みのエンジンと遠隔エンジンは実行ファイルを選び直せない。
+const isFixedEnginePath = computed(
+  () =>
+    !isNative() &&
+    (isBuiltinEnginePath(props.latest.path) || isRemoteEnginePath(props.latest.path)),
+);
 const filterWords = computed(() => filter.value.split(/ +/).filter((s) => s));
 const engine = ref(emptyUSIEngine());
 const options = ref<Option[]>([]);

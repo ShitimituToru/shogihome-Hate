@@ -1,0 +1,17 @@
+{
+  "name": "shogihome-engine-relay",
+  "version": "1.0.0",
+  "description": "USI エンジンの入出力を WebSocket で中継する (ShogiHome の Web 版から使う)",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node relay.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.23.3"
+  }
+}

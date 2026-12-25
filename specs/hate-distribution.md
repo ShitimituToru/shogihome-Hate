@@ -27,6 +27,11 @@ distribution/
 - 適合性テスト: `SHOGIHOME_BUILD_PROFILE=distribution/profile.json npx vitest run src/tests/engines/`
   (CI の test.yml でも走る)。
 
+## 遠隔エンジン
+
+PC に置いたままのエンジンを使う「遠隔エンジン」([remote-engine.md](./remote-engine.md)) を有効にしている。
+**支援者向けなど再配布できないエンジンは、本体も評価関数もこのリポジトリ・Pages・Releases に置かない。**
+
 ## ライセンス
 
 GPL-3.0 のエンジンを組み込むため、配布物全体が GPL-3.0 の条件に従う。プロファイルの

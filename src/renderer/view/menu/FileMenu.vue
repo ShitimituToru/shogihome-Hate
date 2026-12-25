@@ -1,6 +1,10 @@
 <template>
   <div>
-    <dialog v-if="!isInitialPositionMenuVisible && !isGameMenuVisible" ref="dialog" class="menu">
+    <dialog
+      v-if="!isInitialPositionMenuVisible && !isGameMenuVisible && !isRemoteEngineDialogVisible"
+      ref="dialog"
+      class="menu"
+    >
       <div class="group">
         <button data-hotkey="Escape" class="close" @click="onClose">
           <Icon :icon="IconType.CLOSE" />
@@ -147,10 +151,14 @@
           <div class="label">{{ t.paste }}</div>
         </button>
       </div>
-      <div v-if="isMobileWebApp()" class="group">
-        <button @click="onAppSettings">
+      <div v-if="isMobileWebApp() || showRemoteEngine" class="group">
+        <button v-if="isMobileWebApp()" @click="onAppSettings">
           <Icon :icon="IconType.SETTINGS" />
           <div class="label">{{ t.appSettings }}</div>
+        </button>
+        <button v-if="showRemoteEngine" :disabled="!states.remoteEngine" @click="onRemoteEngine">
+          <Icon :icon="IconType.INTERNET" />
+          <div class="label">{{ t.remoteEngine }}</div>
         </button>
       </div>
       <div v-if="!isNative()" class="group">
@@ -166,6 +174,7 @@
       @close="emit('close')"
     />
     <MobileGameDialog v-if="isGameMenuVisible" @close="emit('close')" />
+    <RemoteEngineDialog v-if="isRemoteEngineDialogVisible" @close="emit('close')" />
   </div>
 </template>
 
@@ -184,6 +193,7 @@ import { openCopyright } from "@/renderer/helpers/copyright";
 import { RecordFileFormat } from "@/common/file/record";
 import InitialPositionMenu from "@/renderer/view/menu/InitialPositionMenu.vue";
 import MobileGameDialog from "@/renderer/view/dialog/MobileGameDialog.vue";
+import RemoteEngineDialog from "@/renderer/view/dialog/RemoteEngineDialog.vue";
 import { buildProfile } from "virtual:shogihome/build-profile";
 
 const emit = defineEmits<{
@@ -194,6 +204,8 @@ const store = useStore();
 const dialog = ref();
 const isInitialPositionMenuVisible = ref(false);
 const isGameMenuVisible = ref(false);
+const isRemoteEngineDialogVisible = ref(false);
+const showRemoteEngine = !isNative() && buildProfile.features.remoteEngine;
 const onClose = () => {
   emit("close");
 };
@@ -332,6 +344,9 @@ const onAppSettings = () => {
   store.showAppSettingsDialog();
   emit("close");
 };
+const onRemoteEngine = () => {
+  isRemoteEngineDialogVisible.value = true;
+};
 const states = computed(() => {
   return {
     game: store.appState === AppState.NORMAL,
@@ -351,6 +366,8 @@ const states = computed(() => {
     nextMoveQuiz: store.appState === AppState.NORMAL,
     exportImage: store.appState === AppState.NORMAL,
     paste: store.appState === AppState.NORMAL,
+    // 接続を確かめるとエンジンを使っている側が切断されるため、使用中は開かせない。
+    remoteEngine: store.appState === AppState.NORMAL && store.researchState === ResearchState.IDLE,
   };
 });
 </script>

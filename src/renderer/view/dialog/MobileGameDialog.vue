@@ -40,6 +40,7 @@ import {
   loadMobileGameEngines,
   MobileGameEngine,
 } from "@/renderer/wasm-engine/catalog";
+import { isRemoteEnginePath } from "@/renderer/remote-engine/settings";
 import { useStore } from "@/renderer/store";
 import { useErrorStore } from "@/renderer/store/error";
 import { useBusyState } from "@/renderer/store/busy";
@@ -116,6 +117,13 @@ onMounted(async () => {
       if (engine) {
         filtered.addEngine(engine);
         available.push(gameEngine);
+      }
+    }
+    // 遠隔エンジンは強さの段階を持たない。PC 側の設定のまま対局する。
+    for (const engine of allEngines.engineList) {
+      if (isRemoteEnginePath(engine.path)) {
+        filtered.addEngine(engine);
+        available.push({ uri: engine.uri, levels: [] });
       }
     }
     engines.value = filtered;

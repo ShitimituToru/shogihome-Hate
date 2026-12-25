@@ -19,6 +19,7 @@ export default defineConfig({
       // "@" は前方一致で照合されるため、より長い別名を先に置く。
       // ビルド時のプラグインを単体テストから読むために使う。
       { find: "@plugins", replacement: "/plugins" },
+      { find: "@tools", replacement: "/tools" },
       { find: "@", replacement: "/src" },
     ],
   },

@@ -68,6 +68,8 @@ export type BuildProfile = {
     mobileResearch: boolean;
     // モバイルウェブのメニューに「詰み探索」を出す。
     mobileMateSearch: boolean;
+    // Web 版のメニューに「遠隔エンジン」を出す (specs/remote-engine.md)。
+    remoteEngine: boolean;
   };
   license: {
     // 配布物 (結合物) 自身のライセンス。
@@ -85,6 +87,7 @@ export function defaultBuildProfile(): BuildProfile {
     features: {
       mobileResearch: false,
       mobileMateSearch: false,
+      remoteEngine: false,
     },
     license: {},
   };
@@ -209,7 +212,7 @@ export function parseBuildProfile(json: unknown, baseDir: string): BuildProfile 
     }
   }
   if (record.features !== undefined) {
-    const fields = ["mobileResearch", "mobileMateSearch"] as const;
+    const fields = ["mobileResearch", "mobileMateSearch", "remoteEngine"] as const;
     const features = asRecord(record.features, "profile.features", [...fields]);
     for (const field of fields) {
       if (features[field] !== undefined) {
