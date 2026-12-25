@@ -823,6 +823,30 @@ export const zh_tw: Texts = {
   failedToLoadEngine: "引擎讀取失敗。",
   engineRequiresOnline: "讀取引擎需要網路連線。",
   engineRequiresReload: "使用引擎需要重新整理頁面。",
+  remoteEngine: "遠隔エンジン", // TODO: Translate
+  remoteEngineDescription:
+    "自宅の PC などで動いているエンジンを、中継プログラムを通して使います。接続先と合言葉はこの端末にだけ保存されます。", // TODO: Translate
+  remoteEngineURL: "接続先", // TODO: Translate
+  remoteEnginePassphrase: "合言葉", // TODO: Translate
+  connectAndSave: "接続して保存", // TODO: Translate
+  usableRemoteEngines: "使えるエンジン", // TODO: Translate
+  reconnect: "再接続", // TODO: Translate
+  reconnectingToRemoteEngine: "遠隔エンジンに再接続しています…", // TODO: Translate
+  remoteEngineDisconnected: "遠隔エンジンとの接続が切れました。", // TODO: Translate
+  invalidRemoteEngineURL:
+    "接続先が正しくありません。https:// または wss:// で始まる URL を入力してください。", // TODO: Translate
+  remoteEnginePassphraseRequired: "合言葉を入力してください。", // TODO: Translate
+  failedToConnectToRemoteEngine:
+    "遠隔エンジンに接続できません。PC と中継プログラム、スマホの Tailscale などが動いているか、ブラウザーでローカルネットワークへのアクセスを許可しているかを確認してください。", // TODO: Translate
+  remoteEngineUnauthorized: "遠隔エンジンの合言葉が違います。", // TODO: Translate
+  remoteEngineTooManyFailures:
+    "合言葉の間違いが続いたため、接続を断られました。1 分ほど待ってからやり直してください。", // TODO: Translate
+  remoteEngineNotFound:
+    "指定した遠隔エンジンが PC 側の設定にありません。「遠隔エンジン」から接続し直してください。", // TODO: Translate
+  remoteEngineReplaced: "別の画面や端末から遠隔エンジンが使われたため、切断されました。", // TODO: Translate
+  remoteEngineExited: "PC 側でエンジンが終了しました。", // TODO: Translate
+  remoteEngineVersionMismatch:
+    "中継プログラムと通信できません。アプリと中継プログラムを新しいものに更新してください。", // TODO: Translate
   failedToStartNewGame: "對局開始失敗。",
   errorOccuredWhileEndingGame: "在對局結束時發生錯誤。",
   failedToSendGoCommand: "無法送出go指令。",

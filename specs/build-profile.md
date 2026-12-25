@@ -52,6 +52,7 @@ SHOGIHOME_BUILD_PROFILE=../shogihome-plus.json npm run build
 | `engines.dirs`                   | (無し)  | エンジンの置き場所。プロファイルからの相対で書く         |
 | `features.mobileResearch`        | `false` | モバイルウェブのメニューに「検討」を出す                 |
 | `features.mobileMateSearch`      | `false` | モバイルウェブのメニューに「詰み探索」を出す             |
+| `features.remoteEngine`          | `false` | Web 版のメニューに「遠隔エンジン」を出す                 |
 | `pwa.id`                         | (無し)  | インストール済み PWA の識別子。「PWA の設定」を参照      |
 | `pwa.name`                       | 本家    | ホーム画面などに出る名前                                 |
 | `pwa.shortName`                  | 本家    | 表示幅が狭い場合に使われる名前                           |

@@ -12,6 +12,7 @@ declare module "virtual:shogihome/build-profile" {
     features: {
       mobileResearch: boolean;
       mobileMateSearch: boolean;
+      remoteEngine: boolean;
     };
     license: {
       distribution?: { text: string; url: string; sourceURL?: string };

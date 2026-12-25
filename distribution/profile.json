@@ -3,7 +3,8 @@
     "dirs": ["./engines"]
   },
   "features": {
-    "mobileResearch": true
+    "mobileResearch": true,
+    "remoteEngine": true
   },
   "license": {
     "distribution": {

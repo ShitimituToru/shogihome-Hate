@@ -1,0 +1,38 @@
+name: Engine Relay
+
+# 遠隔エンジンの中継プログラム (tools/engine-relay/) を、実際に使う Windows で確かめる。
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "tools/engine-relay/**"
+      - "src/renderer/remote-engine/**"
+      - "src/renderer/wasm-engine/session.ts"
+      - "src/tests/remote-engine/**"
+      - ".github/workflows/engine-relay.yml"
+  pull_request:
+    branches: [main]
+    paths: *paths
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.1"
+          cache: "npm"
+      - run: npm ci --no-audit --no-fund
+      - run: npx vitest run src/tests/remote-engine/
+      # 利用者と同じ Windows PowerShell 5.1 で、導入・起動・停止・削除を通す。
+      - name: Install, connect, stop and uninstall
+        shell: powershell
+        run: .\tools\engine-relay\windows\test.ps1

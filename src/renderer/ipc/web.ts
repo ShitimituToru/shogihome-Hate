@@ -17,6 +17,13 @@ import { GameResult } from "@/common/game/result.js";
 import { USIInfoCommand } from "@/common/game/usi.js";
 import { USISessionHandlers, USISessionManager } from "@/renderer/wasm-engine/session.js";
 import { createWasmEngineTransportFactory } from "@/renderer/wasm-engine/transport.js";
+import {
+  isRemoteEnginePath,
+  loadRemoteEngineSettings,
+  remoteEngineIDOf,
+} from "@/renderer/remote-engine/settings.js";
+import { RemoteEngineTransport } from "@/renderer/remote-engine/transport.js";
+import { useRemoteEngineStore } from "@/renderer/store/remote_engine.js";
 import { describeEngineLoadError, loadBuiltinUSIEngines } from "@/renderer/wasm-engine/catalog.js";
 import { useErrorStore } from "@/renderer/store/error.js";
 import { t } from "@/common/i18n/index.js";
@@ -104,10 +111,31 @@ const usiLogger = (level: LogLevel, message: string) => {
   }
 };
 
+const createWasmEngineTransport = createWasmEngineTransportFactory((message) =>
+  usiLogger(LogLevel.INFO, `wasm-engine: ${message}`),
+);
+
+let lastRemoteEngineTransportID = 0;
+
+function createRemoteEngineTransport(path: string): RemoteEngineTransport {
+  const settings = loadRemoteEngineSettings();
+  if (!settings) {
+    throw new Error(t.remoteEngineNotFound);
+  }
+  const id = ++lastRemoteEngineTransportID;
+  const transport: RemoteEngineTransport = new RemoteEngineTransport(
+    settings,
+    remoteEngineIDOf(path),
+    {
+      onStateChange: (state) => useRemoteEngineStore().update(id, state, () => transport.retry()),
+    },
+  );
+  return transport;
+}
+
 const usiSessions = new USISessionManager(
-  createWasmEngineTransportFactory((message) =>
-    usiLogger(LogLevel.INFO, `wasm-engine: ${message}`),
-  ),
+  (path) =>
+    isRemoteEnginePath(path) ? createRemoteEngineTransport(path) : createWasmEngineTransport(path),
   usiLogger,
 );
 usiSessions.setHandlers(usiSessionHandlers);
@@ -264,7 +292,15 @@ export const webAPI: Bridge = {
       // 「エンジンが存在しない」ようにしか見えないため、画面にも出す。
       useErrorStore().add(new Error(describeEngineLoadError(e)));
     });
-    for (const builtin of builtins) {
+    // 遠隔エンジンは、最後に接続したときに保存した一覧をそのまま使う。
+    // 設定を消したり PC 側の設定から外したりしたものは残さない。
+    const remotes = loadRemoteEngineSettings()?.engines || [];
+    for (const engine of engines.engineList) {
+      if (isRemoteEnginePath(engine.path) && !remotes.some((r) => r.uri === engine.uri)) {
+        engines.removeEngine(engine.uri);
+      }
+    }
+    for (const builtin of [...builtins, ...remotes]) {
       const local = engines.getEngine(builtin.uri);
       if (local) {
         mergeUSIEngine(builtin, local);
@@ -548,12 +584,14 @@ export const webAPI: Bridge = {
     await usiSessions.sendOptionButtonSignal(path, name, timeoutSeconds);
   },
   async usiLaunch(json: string, options: string): Promise<number> {
+    const engine = JSON.parse(json) as USIEngine;
     try {
-      return await usiSessions.setupPlayer(
-        JSON.parse(json) as USIEngine,
-        JSON.parse(options) as USIEngineLaunchOptions,
-      );
+      return await usiSessions.setupPlayer(engine, JSON.parse(options) as USIEngineLaunchOptions);
     } catch (e) {
+      // 遠隔エンジンのエラーは、それ自体が対処を示している。
+      if (isRemoteEnginePath(engine.path)) {
+        throw e;
+      }
       // 成果物は事前キャッシュされないので、オフラインでは起動に失敗する。
       // 内部エラーのままでは対処が分からないため言い換える。
       throw new Error(describeEngineLoadError(e), { cause: e });

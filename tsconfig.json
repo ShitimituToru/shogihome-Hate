@@ -14,7 +14,8 @@
     "types": ["vitest/globals"],
     "paths": {
       "@/*": ["./src/*"],
-      "@plugins/*": ["./plugins/*"]
+      "@plugins/*": ["./plugins/*"],
+      "@tools/*": ["./tools/*"]
     },
     "lib": ["esnext", "dom", "dom.iterable", "scripthost"]
   },

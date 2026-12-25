@@ -822,6 +822,29 @@ export const en: Texts = {
   failedToLoadEngine: "Failed to load the engine.",
   engineRequiresOnline: "Loading the engine requires an internet connection.",
   engineRequiresReload: "Reload the page to use the engine.",
+  remoteEngine: "Remote Engine",
+  remoteEngineDescription:
+    "Use an engine running on another PC through the relay program. The address and passphrase are stored only on this device.",
+  remoteEngineURL: "Address",
+  remoteEnginePassphrase: "Passphrase",
+  connectAndSave: "Connect and Save",
+  usableRemoteEngines: "Usable Engines",
+  reconnect: "Reconnect",
+  reconnectingToRemoteEngine: "Reconnecting to the remote engine...",
+  remoteEngineDisconnected: "Disconnected from the remote engine.",
+  invalidRemoteEngineURL: "Invalid address. Enter a URL that starts with https:// or wss://.",
+  remoteEnginePassphraseRequired: "Enter the passphrase.",
+  failedToConnectToRemoteEngine:
+    "Failed to connect to the remote engine. Check that the PC, the relay program and the VPN (e.g. Tailscale) are running, and that the browser is allowed to access the local network.",
+  remoteEngineUnauthorized: "The passphrase for the remote engine is incorrect.",
+  remoteEngineTooManyFailures: "Too many failed attempts. Wait about a minute and try again.",
+  remoteEngineNotFound:
+    "The engine is not configured on the PC. Connect again from the Remote Engine menu.",
+  remoteEngineReplaced:
+    "Disconnected because the remote engine was used from another window or device.",
+  remoteEngineExited: "The engine on the PC has exited.",
+  remoteEngineVersionMismatch:
+    "Cannot communicate with the relay program. Update both the app and the relay program.",
   failedToStartNewGame: "Failed to start new game.",
   errorOccuredWhileEndingGame: "An error occured while ending game.",
   failedToSendGoCommand: "Failed to send go-command.",
